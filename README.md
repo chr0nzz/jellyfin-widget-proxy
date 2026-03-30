@@ -1,130 +1,138 @@
-  # 🎬 jellyfin-widget-proxy
-  [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-  ---
-  jellyfin-widget-proxy is a custom integration for the [Homepage](https://gethomepage.dev) dashboard that displays a beautiful, interactive poster grid of recently added movies and TV shows from your Jellyfin server via a lightweight proxy.
-  ---
+# 🎬 jellyfin-widget-proxy
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-  ## ✨ Features
+---
 
-  * **Dynamic Poster Grid**: Automatically fetches and displays the latest high-quality media art.
-  * **📱 Responsive Design**: Adaptable layout optimized for both desktop and mobile views.
-  * **🔗 Direct Linking**: Click any poster to jump straight to that title in your Jellyfin web UI.
-  * **🛠️ Lightweight Proxy**: Python-based backend that handles API security and cross-origin requests.
-  * **🎨 Custom Styling**: Seamlessly integrates with Homepage's theme using custom CSS.
+jellyfin-widget-proxy is a custom integration for the [Homepage](https://gethomepage.dev) dashboard that displays a beautiful, interactive poster grid of recently added movies and TV shows from your Jellyfin server via a lightweight proxy.
 
-  ---
+---
 
-  ## 🖼️ Example of the Homepage widget in action.
+## ✨ Features
 
-  <p align="center">
-    <img src="widget.png?text=Jellyfin+Widget+Preview" alt="Widget Preview" width="35%">
-  </p>
+- **Dynamic Poster Grid** - Automatically fetches and displays the latest high-quality media art.
+- **Responsive Design** - Adaptive layout optimized for both desktop and mobile views.
+- **Direct Linking** - Click any poster to jump straight to that title in your Jellyfin web UI.
+- **TV Episode Grouping** - Multiple new episodes of the same series are deduplicated into one entry with a count badge.
+- **Lightweight Proxy** - Python/Flask backend that handles API authentication and cross-origin requests securely.
+- **Seamless Card Integration** - Poster grid renders inside the Homepage service card, respecting rounded corners and card styling.
 
-  ---
+---
 
-  # 🚀 Installation & Setup
+## 🖼️ Preview
 
-  ## 1. Deploy the Proxy (Docker)
-  The proxy securely communicates with the Jellyfin API and serves the data to the widget.
+<p align="center">
+  <img src="widget.png" alt="Widget Preview" width="35%">
+</p>
 
-  #### Option A: Docker Compose (Recommended)
-  Create a `docker-compose.yml` file:
+---
 
-  ```yaml
-  services:
-    jellyfin-widget-proxy:
-      image: ghcr.io/chr0nzz/jellyfin-widget-proxy:latest
-      container_name: jellyfin-widget-proxy
-      restart: unless-stopped
-      ports:
-        - "5000:5000"
-      environment:
-        - JELLYFIN_URL=https://jellyfin.yourdomain.com
-        - JELLYFIN_API_KEY=your_api_key_here
-        - JELLYFIN_USER_ID=your_user_hex_id_here
-        - LIMIT=6
-  ```
+# 🚀 Installation & Setup
 
-  #### Option B: Docker Run
-  ```bash
-  docker run -d \
+## 1. Deploy the Proxy
+
+The proxy handles Jellyfin API authentication server-side and serves the data to the Homepage widget.
+
+### Option A: Docker Compose (Recommended)
+
+```yaml
+services:
+  jellyfin-widget-proxy:
+    image: ghcr.io/chr0nzz/jellyfin-widget-proxy:latest
+    container_name: jellyfin-widget-proxy
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - JELLYFIN_URL=https://jellyfin.yourdomain.com
+      - JELLYFIN_API_KEY=your_api_key_here
+      - JELLYFIN_USER_ID=your_user_hex_id_here
+      - LIMIT=6
+```
+
+### Option B: Docker Run
+
+```bash
+docker run -d \
+  --name jellyfin-widget-proxy \
+  -p 5000:5000 \
+  -e JELLYFIN_URL="https://jellyfin.yourdomain.com" \
+  -e JELLYFIN_API_KEY="your_api_key_here" \
+  -e JELLYFIN_USER_ID="your_user_hex_id_here" \
+  -e LIMIT="6" \
+  ghcr.io/chr0nzz/jellyfin-widget-proxy:latest
+```
+
+---
+
+## 🛠 Build from Source
+
+```bash
+git clone https://github.com/chr0nzz/jellyfin-widget-proxy.git
+cd jellyfin-widget-proxy
+docker build -t jellyfin-widget-proxy:local .
+docker run -d \
     --name jellyfin-widget-proxy \
     -p 5000:5000 \
     -e JELLYFIN_URL="https://jellyfin.yourdomain.com" \
     -e JELLYFIN_API_KEY="your_api_key_here" \
     -e JELLYFIN_USER_ID="your_user_hex_id_here" \
     -e LIMIT="6" \
-    ghcr.io/chr0nzz/jellyfin-widget-proxy:latest
-  ```
+    jellyfin-widget-proxy:local
+```
 
-  ---
+---
 
-  ## 🛠 Build from Source
-  If you want to build the image yourself instead of pulling from a registry:
+## 🏠 Homepage Configuration
 
-  1. **Clone the repository**:
-     ```bash
-     git clone https://github.com/chr0nzz/jellyfin-widget-proxy.git
-     cd jellyfin-widget-proxy
-     ```
+### services.yaml
 
-  2. **Build the Docker image**:
-     ```bash
-     docker build -t jellyfin-widget-proxy:local .
-     ```
+Add a service entry with the required `id`. The `id` is how the script locates and injects the poster grid into the correct card.
 
-  3. **Run your local build**:
-     ```bash
-     docker run -d \
-         --name jellyfin-widget-proxy \
-         -p 5000:5000 \
-         -e JELLYFIN_URL="https://jellyfin.yourdomain.com" \
-         -e JELLYFIN_API_KEY="your_api_key_here" \
-         -e JELLYFIN_USER_ID="your_user_hex_id_here" \
-         -e LIMIT="6" \
-         jellyfin-widget-proxy:local
-     ```
+```yaml
+- Media:
+    - Latest Movies & Shows:
+        id: jellyfin-recently-added
+        #href: https://jellyfin.yourdomain.com
+        #icon: sh-jellyfin
+```
 
-  ---
+### custom.js
 
-  ## 🏠 Homepage Widget Configuration
-  Add the following to your `services.yaml` file in Homepage. The `id` is required for the script to target this card.
+Copy the contents of [custom.js](/custom.js) into your Homepage `config/custom.js`.
 
-  ```yaml
-  - Media:
-      - Latest Movies & Shows:
-          id: jellyfin-recently-added
-          #href: https://jellyfin.yourdomain.com
-          #icon: sh-jellyfin
-  ```
+> [!IMPORTANT]
+> Update the `proxyApiUrl` variable at the top of the file to point to your proxy's address:
+> ```js
+> const proxyApiUrl = "http://192.168.1.100:5000/recent";
+> ```
 
-  ### Custom Scripts & Styles
-  1. Copy the contents of [custom.js](/custom.js) into your Homepage `config/custom.js`.
-  2. Copy the styles from [custom.css](/custom.css) into your Homepage `config/custom.css`.
+### custom.css
 
-  > [!IMPORTANT]
-  > Ensure you update the `proxyApiUrl` variable in `custom.js` to point to your proxy container's IP (e.g., `http://192.168.1.100:5000/recent`).
+Copy the contents of [custom.css](/custom.css) into your Homepage `config/custom.css`.
 
-  ---
+The CSS handles the poster grid layout, card expansion, hover effects, and badge styling.
 
-  ## ⚙️ Environment Variables
+---
 
-  | Variable | Description | Example |
-  | :--- | :--- | :--- |
-  | `JELLYFIN_URL` | Full URL of your Jellyfin instance | `https://jellyfin.domain.com` |
-  | `JELLYFIN_API_KEY` | Admin API Key (Dashboard > API Keys) | `7a8b9c0d...` |
-  | `JELLYFIN_USER_ID` | The User ID to fetch recent items for | `00a11b22...` |
-  | `LIMIT` | Number of posters to display | `6` |
+## ⚙️ Environment Variables
 
-  ---
+| Variable | Description | Example |
+| :--- | :--- | :--- |
+| `JELLYFIN_URL` | Full URL of your Jellyfin instance | `https://jellyfin.domain.com` |
+| `JELLYFIN_API_KEY` | Admin API Key from Jellyfin Dashboard > API Keys | `7a8b9c0d...` |
+| `JELLYFIN_USER_ID` | User ID to fetch recently added items for | `00a11b22...` |
+| `LIMIT` | Number of posters to display | `6` |
 
-  ## 🤝 Contributing
-  Issues and pull requests are welcome! Feel free to open a ticket if you have suggestions for new features.
-  
-  ---
-  
-  ## 📄 License
+---
 
-  This project is licensed under the **GNU General Public License v3.0**.
-  
-  Copyright (C) 2026 chronzz (<https://github.com/chr0nzz>)
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Feel free to open a ticket if you have suggestions or run into problems.
+
+---
+
+## 📄 License
+
+This project is licensed under the **GNU General Public License v3.0**.
+
+Copyright (C) 2026 chronzz (<https://github.com/chr0nzz>)

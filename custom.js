@@ -54,8 +54,8 @@ function injectJellyfinPosters() {
                 grid.appendChild(linkWrap);
             });
 
-            const targetContainer = targetCard.querySelector('.flex.flex-col') || targetCard;
-            targetContainer.appendChild(grid);
+            const serviceCard = targetCard.querySelector('.service-card') || targetCard;
+            serviceCard.appendChild(grid);
 
             delete targetCard.dataset.loading;
         })
